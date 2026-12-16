@@ -6,6 +6,8 @@ export type StatBandItem = {
   value: number;
   href?: string;
   onClick?: () => void;
+  /** Linha extra abaixo do rótulo (ex.: comparação com o ano anterior). */
+  detail?: string;
 };
 
 /** Faixa de números no estilo da Product Arena: números grandes, rótulos em caixa alta e divisórias finas. */
@@ -19,6 +21,7 @@ export function StatBand({ items, className }: { items: StatBandItem[]; classNam
               {item.value.toLocaleString("pt-BR")}
             </p>
             <p className="mt-3 text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">{item.label}</p>
+            {item.detail && <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>}
           </>
         );
         return item.href ? (

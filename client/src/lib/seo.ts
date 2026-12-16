@@ -19,6 +19,7 @@ import {
   getLastUpdated,
 } from "./data-utils.ts";
 import { categorySummary, episodeSummary, personSummary, productSummary } from "./summaries.ts";
+import { getYearInReview, topProductNames } from "./retrospective.ts";
 
 export const SITE_URL = "https://radar.carlosbronze.com";
 /** Nome deste site (projeto de fã), separado do nome do podcast para as IAs não confundirem os dois. */
@@ -209,6 +210,20 @@ export function getPageMeta(pathname: string): PageMeta {
         canonicalPath: categoryPath(category),
       };
     }
+
+    case "retrospectiva": {
+      const review = getYearInReview(id);
+      if (!review) return notFound(path);
+
+      const leaders = review.listeners.filter((p) => p.rank === 1).map((p) => p.name);
+      return {
+        title: `Retrospectiva ${review.year} do ${PODCAST_NAME} – produtos e ouvintes do ano | ${SITE_NAME}`,
+        description: truncate(
+          `Os produtos da semana de ${review.year} no Papo na Arena: ${review.totals.mentions} menções em ${plural(review.totals.episodes, "episódio", "episódios")}. Mais citados: ${formatList(topProductNames(review))}.${leaders.length ? ` Quem mais mandou: ${formatList(leaders)}.` : ""}`,
+        ),
+        canonicalPath: `/retrospectiva/${review.year}`,
+      };
+    }
   }
 
   return notFound(path);
@@ -267,6 +282,8 @@ export function getLastModified(pathname: string): string {
       if (!category) return fallback;
       return latest(getProductsForCategory(category).flatMap((p) => mentionDates(getMentionsForProduct(p.id)))) || fallback;
     }
+    case "retrospectiva":
+      return getYearInReview(id)?.lastEpisode.date ?? fallback;
   }
   return fallback;
 }
@@ -413,6 +430,7 @@ export function getJsonLd(pathname: string): JsonLd[] {
     produtos: "Produtos",
     categorias: "Categorias",
     pessoas: "Pessoas",
+    retrospectiva: "Retrospectivas",
   };
   const home = { name: SITE_NAME, path: "/" };
   const list = { name: sectionNames[section], path: `/${section}` };
@@ -526,6 +544,29 @@ export function getJsonLd(pathname: string): JsonLd[] {
         mainEntity: { ...personRef(person.id), description: personSummary(person.id) },
       },
       crumbs(person.name),
+    ];
+  }
+
+  if (section === "retrospectiva") {
+    const review = getYearInReview(id)!;
+    return [
+      {
+        "@type": "CollectionPage",
+        name: meta.title,
+        url: absolute(path),
+        inLanguage: "pt-BR",
+        description: meta.description,
+        isPartOf: websiteRef(),
+        about: podcastRef(),
+        dateModified: toDateTime(getLastModified(path)),
+        mainEntity: itemList(
+          `Produtos mais citados no ${PODCAST_NAME} em ${review.year}`,
+          review.products.length,
+          productItems(review.products),
+        ),
+      },
+      // não há página /retrospectiva: o caminho vai do site direto ao ano
+      breadcrumbs([home, { name: `Retrospectiva ${review.year}`, path }]),
     ];
   }
 

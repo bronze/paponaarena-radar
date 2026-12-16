@@ -1,5 +1,6 @@
 import { episodes, products, people } from "../../client/src/lib/data/index.ts";
-import { getCategoryBySlug, getUniqueCategories } from "../../client/src/lib/data-utils.ts";
+import { getCategoryBySlug, getUniqueCategories, getYears } from "../../client/src/lib/data-utils.ts";
+import { retrospectivePath } from "../../client/src/lib/retrospective.ts";
 import { categoryPath } from "../../client/src/lib/categories.ts";
 import { getLastModified, SITE_URL } from "../../client/src/lib/seo.ts";
 
@@ -21,6 +22,7 @@ export function knownRoutes(): string[] {
     ...products.map((p) => `/produtos/${encodeURIComponent(p.id)}`),
     ...people.map((p) => `/pessoas/${encodeURIComponent(p.id)}`),
     ...getUniqueCategories().map((c) => categoryPath(c)),
+    ...getYears().map(retrospectivePath),
   ];
 }
 
@@ -47,6 +49,8 @@ export function isKnownRoute(pathname: string): boolean {
       return personIds.has(id);
     case "categorias":
       return getCategoryBySlug(id) !== undefined;
+    case "retrospectiva":
+      return getYears().includes(id);
     default:
       return false;
   }
@@ -70,6 +74,7 @@ export function buildSitemap(): string {
     ...products.filter((p) => !p.parentId).map((p) => `/produtos/${encodeURIComponent(p.id)}`),
     ...people.map((p) => `/pessoas/${encodeURIComponent(p.id)}`),
     ...getUniqueCategories().map((c) => categoryPath(c)),
+    ...getYears().map(retrospectivePath),
   ];
 
   const body = paths

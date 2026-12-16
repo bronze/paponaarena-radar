@@ -19,6 +19,8 @@ import {
   getTopProductNames,
   getAICompanyMentionStats,
 } from "@/lib/data-utils";
+import { joinNames } from "@/lib/text";
+import { getBannerYear, getYearInReview, retrospectivePath } from "@/lib/retrospective";
 
 const TopProductsChart = lazy(() => import("./dashboard-charts").then((m) => ({ default: m.TopProductsChart })));
 const AiCompanyChart = lazy(() => import("./dashboard-charts").then((m) => ({ default: m.AiCompanyChart })));
@@ -49,6 +51,7 @@ export default function Dashboard() {
     .map(([id]) => getProduct(id))
     .filter((p) => p !== undefined);
   const latestCast = getEpisodeCast(latestEpisode.id);
+  const bannerYear = getBannerYear();
 
   const statCards = [
     {label: "Menções", value: stats.totalMentions, href: "/produtos"},
@@ -66,6 +69,8 @@ export default function Dashboard() {
           <Link href="/sobre" className="link-cta mt-2 flex text-base">Saiba mais <ArrowRight aria-hidden="true" /></Link>
         </p>
       </div>
+
+      {bannerYear && <RetrospectiveBanner year={bannerYear} />}
 
       <StatBand
         className="grid-cols-2 lg:grid-cols-4"
@@ -152,5 +157,35 @@ export default function Dashboard() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+/** Faixa CTA da retrospectiva do ano: aparece em dezembro e janeiro (getBannerYear). */
+function RetrospectiveBanner({ year }: { year: string }) {
+  const review = getYearInReview(year)!;
+  const topProducts = review.products.filter((p) => p.rank <= 2).map((p) => p.name);
+  const topListeners = review.listeners.filter((p) => p.rank === 1).map((p) => p.name);
+  const highlights = [
+    topProducts.length > 0 && `${joinNames(topProducts)} ${topProducts.length > 1 ? "lideraram" : "liderou"}`,
+    topListeners.length > 0 && `${joinNames(topListeners)} ${topListeners.length > 1 ? "foram quem mais mandou" : "foi quem mais mandou"} produto`,
+  ].filter(Boolean);
+  const track = () => posthog.capture("retrospective_banner_clicked", { year });
+  return (
+    <section className="flex flex-col gap-5 rounded-lg bg-primary p-6 text-primary-foreground md:flex-row md:items-center md:justify-between md:p-8" data-testid="banner-retrospective">
+      <div className="min-w-0 space-y-2">
+        <h2 className="text-2xl font-extrabold leading-tight tracking-[-0.03em] md:text-3xl">Retrospectiva {year}.</h2>
+        <p className="text-base">
+          {review.totals.mentions.toLocaleString("pt-BR")} menções em {review.totals.episodes} episódios.
+          {highlights.length > 0 && ` ${highlights.join(", e ")}.`}
+        </p>
+      </div>
+      <Link
+        href={retrospectivePath(year)}
+        onClick={track}
+        className="group inline-flex h-12 w-fit shrink-0 items-center gap-2 rounded-full bg-sidebar px-6 font-semibold text-sidebar-foreground outline-hidden transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+      >
+        Ver a retrospectiva <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+      </Link>
+    </section>
   );
 }

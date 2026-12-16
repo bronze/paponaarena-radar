@@ -8,10 +8,11 @@ import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import { StatBand } from "@/components/stat-band";
 import { LoadMore, ShareBar, ShowAllButton, SortButtons, plural } from "@/components/ranking";
+import { useListFilters, YearButtons } from "@/components/list-filters";
 import type { Mention } from "@/lib/types";
 import {Avatar, AvatarImage, AvatarFallback} from "@/components/ui/avatar";
 import {useState, useMemo, useRef} from "react";
-import {people, getMentionsForPerson, getProduct, getEpisode, getPersonRoleCounts} from "@/lib/data-utils";
+import {people, getMentionsForPerson, getProduct, getEpisode, getEpisodeYear, getPersonRoleCounts} from "@/lib/data-utils";
 import { normalize } from "@/lib/text";
 import arthurImg from "@assets/arthur_1772132984125.webp";
 import aquisImg from "@assets/aiquis_1772132984122.webp";
@@ -23,8 +24,6 @@ const hostAvatars: Record<string, string> = {
   arthur: arthurImg,
   aiquis: aquisImg,
 };
-
-type PeopleSortMode = "mentions" | "episodes" | "alpha";
 
 const MAX_LIST_PRODUCTS = 4;
 const INITIAL_COUNT = 30;
@@ -51,10 +50,11 @@ type PersonRowData = {
   searchText: string;
 };
 
-function buildPersonRows(): PersonRowData[] {
+/** Ranking de pessoas; com ano, só as menções dos episódios daquele ano. */
+function buildPersonRows(year?: string): PersonRowData[] {
   const rows = people
     .map((p) => {
-      const m = getMentionsForPerson(p.id);
+      const m = getMentionsForPerson(p.id).filter((x) => !year || getEpisodeYear(x.episodeId) === year);
       const counts = new Map<string, number>();
       for (const x of m) counts.set(x.productId, (counts.get(x.productId) || 0) + 1);
       const products = Array.from(counts.entries())
@@ -140,9 +140,9 @@ function PersonRow({ row, query, byEpisodes, max }: { row: PersonRowData; query:
 }
 
 function PeopleList() {
-  const rows = useMemo(buildPersonRows, []);
+  const { year, setYear, sortMode, setSortMode } = useListFilters();
+  const rows = useMemo(() => buildPersonRows(year), [year]);
   const [search, setSearch] = useState("");
-  const [sortMode, setSortMode] = useState<PeopleSortMode>("mentions");
   const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
 
   const query = normalize(search.trim());
@@ -162,11 +162,15 @@ function PeopleList() {
           Pessoas<span className="text-primary" aria-hidden="true">.</span>
         </h1>
         <p className="page-lead">
-          {query ? `${filtered.length} de ${rows.length} pessoas` : `${rows.length} pessoas que já recomendaram produtos no podcast`}
+          {query
+            ? `${filtered.length} de ${rows.length} pessoas`
+            : year
+              ? `${rows.length} pessoas recomendaram produtos no podcast em ${year}`
+              : `${rows.length} pessoas que já recomendaram produtos no podcast`}
         </p>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
         <div className="relative sm:w-96">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
@@ -183,6 +187,10 @@ function PeopleList() {
           options={[["mentions", "Menções"], ["episodes", "Episódios"], ["alpha", "A–Z"]] as const}
           value={sortMode}
           onChange={(mode) => { setSortMode(mode); setVisibleCount(INITIAL_COUNT); posthog.capture("people_sort_changed", { sort_mode: mode }); }}
+        />
+        <YearButtons
+          value={year}
+          onChange={(y) => { setYear(y); setVisibleCount(INITIAL_COUNT); posthog.capture("people_year_filtered", { year: y ?? "todos" }); }}
         />
       </div>
 

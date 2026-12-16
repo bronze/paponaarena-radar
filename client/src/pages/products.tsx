@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatBand } from "@/components/stat-band";
 import { LoadMore, RankRow, ShowAllButton, SortButtons, plural } from "@/components/ranking";
+import { useListFilters, YearButtons } from "@/components/list-filters";
 import { useState, useMemo } from "react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from "recharts";
 import { normalize, joinNames } from "@/lib/text";
@@ -18,6 +19,7 @@ import {
   getPerson,
   getEpisode,
   getChildProducts,
+  getEpisodeYear,
 } from "@/lib/data-utils";
 
 const INITIAL_COUNT = 30;
@@ -26,13 +28,16 @@ const DETAIL_LIST_LIMIT = 20;
 /** Com menos episódios que isso, o gráfico por episódio não mostra evolução nenhuma. */
 const MIN_EPISODES_FOR_CHART = 3;
 
-type SortMode = "mentions" | "episodes" | "alpha";
-
-function buildProductRows() {
-  const rows = getLeaderboardProducts().map((p, i) => ({
+/** Ranking de produtos; com ano, menções e episódios contam só aquele ano. */
+function buildProductRows(year?: string) {
+  const rows = getLeaderboardProducts(year).map((p, i) => ({
     ...p,
     rank: i + 1,
-    episodeCount: new Set(getMentionsForProduct(p.id).map((m) => m.episodeId)).size,
+    episodeCount: new Set(
+      getMentionsForProduct(p.id)
+        .filter((m) => !year || getEpisodeYear(m.episodeId) === year)
+        .map((m) => m.episodeId),
+    ).size,
     searchText: normalize([p.name, p.category, categoryLabel(p.category)].join(" ")),
     episodeRank: 0,
   }));
@@ -50,9 +55,9 @@ function CategoryLink({ category, className = "text-foreground" }: { category: s
 }
 
 function ProductList() {
-  const rows = useMemo(buildProductRows, []);
+  const { year, setYear, sortMode, setSortMode } = useListFilters();
+  const rows = useMemo(() => buildProductRows(year), [year]);
   const [search, setSearch] = useState("");
-  const [sortMode, setSortMode] = useState<SortMode>("mentions");
   const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
 
   const query = normalize(search.trim());
@@ -71,11 +76,13 @@ function ProductList() {
       <div>
         <h1 className="page-title" data-testid="text-page-title">Produtos<span className="text-primary" aria-hidden="true">.</span></h1>
         <p className="page-lead">
-          {query ? `${filtered.length} de ${rows.length} produtos` : `${rows.length.toLocaleString("pt-BR")} produtos citados no podcast, do mais mencionado ao menos`}
+          {query
+            ? `${filtered.length} de ${rows.length} produtos`
+            : `${rows.length.toLocaleString("pt-BR")} produtos citados ${year ? `em ${year}` : "no podcast"}, do mais mencionado ao menos`}
         </p>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
         <div className="relative sm:w-96">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
@@ -92,6 +99,10 @@ function ProductList() {
           options={[["mentions", "Menções"], ["episodes", "Episódios"], ["alpha", "A–Z"]] as const}
           value={sortMode}
           onChange={(mode) => { setSortMode(mode); setVisibleCount(INITIAL_COUNT); posthog.capture("product_sort_changed", { sort_mode: mode }); }}
+        />
+        <YearButtons
+          value={year}
+          onChange={(y) => { setYear(y); setVisibleCount(INITIAL_COUNT); posthog.capture("product_year_filtered", { year: y ?? "todos" }); }}
         />
       </div>
 

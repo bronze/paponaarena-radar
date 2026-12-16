@@ -20,6 +20,7 @@ import {
 import { formatLongDate } from "../../client/src/lib/dates.ts";
 import { getAboutCopy, getThousandthMention, MAINTAINER, BUILT_WITH } from "../../client/src/lib/about.ts";
 import { categorySummary, episodeSummary, homeSummary, personSummary, productSummary } from "../../client/src/lib/summaries.ts";
+import { getYearInReview } from "../../client/src/lib/retrospective.ts";
 import { getJsonLd, getPageMeta, SITE_NAME, SITE_URL, SPOTIFY_SHOW_URL, YOUTUBE_CHANNEL_URL } from "../../client/src/lib/seo.ts";
 
 function esc(value: string): string {
@@ -185,6 +186,23 @@ function bodyContent(pathname: string): string {
       list(unique(mentions.map((m) => resolveParent(m.productId))).map(productLink)) +
       `<h2>Episódios</h2>` +
       list(unique(mentions.map((m) => m.episodeId)).sort((a, b) => b - a).map(episodeLink))
+    );
+  }
+
+  if (section === "retrospectiva") {
+    const review = getYearInReview(id)!;
+    const personLink = (p: { id: string; name: string }) => link(`/pessoas/${encodeURIComponent(p.id)}`, p.name);
+    return (
+      heading(`Retrospectiva ${review.year}`) +
+      `<p>${review.totals.mentions} menções de ${review.totals.products} produtos, feitas por ${review.totals.people} pessoas em ${review.totals.episodes} episódios, do ${episodeLink(review.firstEpisode.id)} ao ${episodeLink(review.lastEpisode.id)}.</p>` +
+      `<h2>Produtos do ano</h2>` +
+      `<ol>${review.products.slice(0, 20).map((p) => `<li>${productLink(p.id)}: ${p.mentionCount} menções</li>`).join("")}</ol>` +
+      `<h2>Quem mais mandou produto (episódios com envio)</h2>` +
+      `<ol>${review.listeners.slice(0, 20).map((p) => `<li>${personLink(p)}: ${p.episodeCount} episódios</li>`).join("")}</ol>` +
+      (review.companies.length
+        ? `<h2>Por empresa de IA</h2>` + list(review.companies.map((c) => `${esc(c.company)}: ${c.mentions} menções`))
+        : "") +
+      (review.debuts.length ? `<h2>Estreias</h2>` + list(review.debuts.slice(0, 20).map((p) => productLink(p.id))) : "")
     );
   }
 

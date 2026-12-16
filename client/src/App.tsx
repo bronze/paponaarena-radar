@@ -10,6 +10,7 @@ const ProductsPage = lazy(() => import("@/pages/products"));
 const CategoriesPage = lazy(() => import("@/pages/categories"));
 const PeoplePage = lazy(() => import("@/pages/people"));
 const AboutPage = lazy(() => import("@/pages/about"));
+const RetrospectivePage = lazy(() => import("@/pages/retrospective"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 function Router() {
@@ -25,6 +26,7 @@ function Router() {
         <Route path="/categorias/:name" component={CategoriesPage} />
         <Route path="/pessoas" component={PeoplePage} />
         <Route path="/pessoas/:id" component={PeoplePage} />
+        <Route path="/retrospectiva/:ano" component={RetrospectivePage} />
         <Route path="/sobre" component={AboutPage} />
         <Route component={NotFound} />
       </Switch>

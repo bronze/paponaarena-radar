@@ -50,10 +50,29 @@ function isCombo(product: Product): boolean {
   return !!product.alsoCredits && product.alsoCredits.length > 0;
 }
 
-export function getEffectiveMentionCounts(): Map<string, number> {
+/** Ano (AAAA) de um episódio, pela data de publicação. */
+export function getEpisodeYear(episodeId: number): string | undefined {
+  return episodeMap.get(episodeId)?.date.slice(0, 4);
+}
+
+/** Anos com episódio, do mais recente para o mais antigo. */
+export function getYears(): string[] {
+  return Array.from(new Set(episodes.map((e) => e.date.slice(0, 4)))).sort((a, b) => b.localeCompare(a));
+}
+
+/** Menções dos episódios publicados no ano; sem ano, todas. */
+export function getMentionsInYear(year?: string): Mention[] {
+  return year ? mentions.filter((m) => getEpisodeYear(m.episodeId) === year) : mentions;
+}
+
+/**
+ * Contagem por família: variantes (parentId) somam no produto pai e combos (alsoCredits)
+ * contam para cada produto do combo. Por padrão, sobre todas as menções.
+ */
+export function getEffectiveMentionCounts(list: Mention[] = mentions): Map<string, number> {
   const counts = new Map<string, number>();
 
-  for (const mention of mentions) {
+  for (const mention of list) {
     const product = productMap.get(mention.productId);
     if (!product) continue;
 
@@ -71,8 +90,9 @@ export function getEffectiveMentionCounts(): Map<string, number> {
   return counts;
 }
 
-export function getLeaderboardProducts() {
-  const counts = getEffectiveMentionCounts();
+/** Ranking de produtos por menções (contagem por família); com ano, só as menções daquele ano. */
+export function getLeaderboardProducts(year?: string) {
+  const counts = getEffectiveMentionCounts(getMentionsInYear(year));
   return products
     .filter((p) => !isChild(p) && !isCombo(p))
     .map((p) => ({ ...p, mentionCount: counts.get(p.id) || 0 }))
@@ -275,8 +295,8 @@ export function getLastUpdated() {
   return dataRevisedAt > episodeDate ? dataRevisedAt : episodeDate;
 }
 
-export function getAICompanyMentionStats() {
-  const counts = getEffectiveMentionCounts();
+export function getAICompanyMentionStats(year?: string) {
+  const counts = getEffectiveMentionCounts(getMentionsInYear(year));
   const sum = (ids: string[]) =>
     ids.reduce((acc, id) => acc + (counts.get(id) ?? 0), 0);
   const breakdown = (ids: string[]) =>
