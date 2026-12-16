@@ -581,6 +581,6 @@
   color: color-mix(in srgb, var(--c) var(--legend-keep), var(--legend-mix));
 }
 
-/* Gráfico de posições (growth.tsx): o foco de linha é feito no React; aqui só a transição e o contorno dos nomes */
+/* Gráfico de posições (panorama.tsx): o foco de linha é feito no React; aqui só a transição e o contorno dos nomes */
 .bump .bump-series { transition: opacity 150ms; }
 .bump-halo { paint-order: stroke; stroke: hsl(var(--background)); stroke-width: 4px; }

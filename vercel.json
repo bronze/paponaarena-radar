@@ -6,6 +6,9 @@
   "outputDirectory": "dist/public",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/retrospectiva/crescimento", "destination": "/retrospectiva/panorama", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

@@ -22,7 +22,7 @@ import { formatLongDate } from "../../client/src/lib/dates.ts";
 import { getAboutCopy, getThousandthMention, MAINTAINER, BUILT_WITH } from "../../client/src/lib/about.ts";
 import { categorySummary, episodeSummary, homeSummary, personSummary, productSummary } from "../../client/src/lib/summaries.ts";
 import { getYearInReview } from "../../client/src/lib/retrospective.ts";
-import { getGrowth } from "../../client/src/lib/growth.ts";
+import { getPanorama } from "../../client/src/lib/panorama.ts";
 import { getJsonLd, getPageMeta, SITE_NAME, SITE_URL, SPOTIFY_SHOW_URL, YOUTUBE_CHANNEL_URL } from "../../client/src/lib/seo.ts";
 
 function esc(value: string): string {
@@ -120,7 +120,7 @@ function bodyContent(pathname: string): string {
           `<h2>O que é este site</h2><p>${esc(copy.site)}</p>` +
           milestoneHtml() +
           `<h2>Retrospectivas</h2>` +
-          list([...getYears().map((y) => link(`/retrospectiva/${y}`, `Retrospectiva ${y}`)), link("/retrospectiva/crescimento", "Crescimento ano a ano")]) +
+          list([...getYears().map((y) => link(`/retrospectiva/${y}`, `Retrospectiva ${y}`)), link("/retrospectiva/panorama", "Panorama de todos os anos")]) +
           `<h2>Quem faz</h2><p>${esc(copy.maintainer)}</p>` +
           list([link(MAINTAINER.siteUrl, "carlosbronze.com"), link(MAINTAINER.linkedinUrl, "LinkedIn")]) +
           `<p>Este site é feito com ${link(BUILT_WITH.claudeCode.url, BUILT_WITH.claudeCode.name)} e hospedado na ${link(BUILT_WITH.vercel.url, BUILT_WITH.vercel.name)}.</p>` +
@@ -193,10 +193,10 @@ function bodyContent(pathname: string): string {
     );
   }
 
-  if (section === "retrospectiva" && id === "crescimento") {
-    const g = getGrowth();
+  if (section === "retrospectiva" && id === "panorama") {
+    const g = getPanorama();
     return (
-      heading("Crescimento") +
+      heading(`Panorama ${g.years[0]}–${g.years[g.years.length - 1]}`) +
       `<h2>Ano a ano</h2>` +
       list(g.yearly.map((r) => `${r.year}: ${r.mentions} menções, ${r.episodes} episódios, ${r.products} produtos, ${r.people} pessoas (${r.newPeople} pela primeira vez)`)) +
       `<h2>Retrospectivas</h2>` +

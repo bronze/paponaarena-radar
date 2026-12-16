@@ -23,7 +23,7 @@ export function knownRoutes(): string[] {
     ...people.map((p) => `/pessoas/${encodeURIComponent(p.id)}`),
     ...getUniqueCategories().map((c) => categoryPath(c)),
     ...getYears().map(retrospectivePath),
-    "/retrospectiva/crescimento",
+    "/retrospectiva/panorama",
   ];
 }
 
@@ -51,7 +51,7 @@ export function isKnownRoute(pathname: string): boolean {
     case "categorias":
       return getCategoryBySlug(id) !== undefined;
     case "retrospectiva":
-      return id === "crescimento" || getYears().includes(id);
+      return id === "panorama" || getYears().includes(id);
     default:
       return false;
   }

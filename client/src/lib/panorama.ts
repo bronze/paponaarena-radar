@@ -1,10 +1,10 @@
 import { episodes, getEffectiveMentionCounts, getMentionsInYear, getYears, mentions } from "./data-utils.ts";
 import { getYearInReview } from "./retrospective.ts";
 
-export const GROWTH_PATH = "/retrospectiva/crescimento";
+export const PANORAMA_PATH = "/retrospectiva/panorama";
 const TOP_N = 10;
 
-export type YearGrowth = {
+export type YearStats = {
   year: string;
   episodes: number;
   mentions: number;
@@ -30,7 +30,7 @@ export type BumpSeries = {
   values: Record<string, number | undefined>;
 };
 
-function yearlyGrowth(years: string[]): YearGrowth[] {
+function yearlyStats(years: string[]): YearStats[] {
   const seenPeople = new Set<string>();
   const seenProducts = new Set<string>();
   return years.map((year) => {
@@ -109,12 +109,12 @@ function bump<T extends { id: string; name: string }>(
   return Array.from(series.values());
 }
 
-export function getGrowth() {
+export function getPanorama() {
   const years = [...getYears()].reverse(); // do mais antigo para o mais recente
   const reviews = new Map(years.map((y) => [y, getYearInReview(y)!]));
   return {
     years,
-    yearly: yearlyGrowth(years),
+    yearly: yearlyStats(years),
     quarters: quarterlyPace(),
     topN: TOP_N,
     products: bump(years, (y) => reviews.get(y)!.products, (p) => p.mentionCount, (id) => `/produtos/${id}`),

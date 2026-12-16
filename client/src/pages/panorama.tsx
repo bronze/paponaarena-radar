@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { getGrowth, type BumpSeries, type YearGrowth } from "@/lib/growth";
+import { getPanorama, type BumpSeries, type YearStats } from "@/lib/panorama";
 import { RetrospectiveNav } from "@/components/retrospective-nav";
 
 const fmt = (n: number, digits = 0) => n.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -23,7 +23,7 @@ function Section({ title, lead, children }: { title: string; lead?: ReactNode; c
 }
 
 /** Um painel por métrica: uma barra por ano, com a variação em relação ao ano anterior. */
-function MetricPanel({ label, rows, value, digits = 0 }: { label: string; rows: YearGrowth[]; value: (r: YearGrowth) => number; digits?: number }) {
+function MetricPanel({ label, rows, value, digits = 0 }: { label: string; rows: YearStats[]; value: (r: YearStats) => number; digits?: number }) {
   const max = Math.max(...rows.map(value));
   return (
     <div className="bg-background px-6 py-6">
@@ -53,7 +53,7 @@ function MetricPanel({ label, rows, value, digits = 0 }: { label: string; rows: 
 }
 
 /** Pessoas de cada ano divididas entre estreantes e quem já tinha mandado antes. */
-function PeopleSplit({ rows }: { rows: YearGrowth[] }) {
+function PeopleSplit({ rows }: { rows: YearStats[] }) {
   const max = Math.max(...rows.map((r) => r.people));
   return (
     <div className="space-y-4">
@@ -85,7 +85,7 @@ function PeopleSplit({ rows }: { rows: YearGrowth[] }) {
 }
 
 /** Menções por episódio em cada trimestre: mostra o ritmo, sem depender de quantos episódios teve. */
-function QuarterBars({ quarters }: { quarters: ReturnType<typeof getGrowth>["quarters"] }) {
+function QuarterBars({ quarters }: { quarters: ReturnType<typeof getPanorama>["quarters"] }) {
   const max = Math.max(...quarters.map((q) => q.mentionsPerEpisode));
   return (
     <div className="grid grid-flow-col auto-cols-fr items-end gap-1.5 sm:gap-3" style={{ height: 220 }}>
@@ -283,8 +283,8 @@ function BumpTooltip({ series, years, x, y, color }: { series: BumpSeries; years
   );
 }
 
-export default function GrowthPage() {
-  const g = getGrowth();
+export default function PanoramaPage() {
+  const g = getPanorama();
   const rows = g.yearly;
   const latest = rows[rows.length - 1];
 
@@ -292,9 +292,9 @@ export default function GrowthPage() {
     <div className="space-y-14">
       <div>
         <h1 className="page-title" data-testid="text-page-title">
-          Crescimento<span className="text-primary" aria-hidden="true">.</span>
+          Panorama {g.years[0]}–{latest.year}<span className="text-primary" aria-hidden="true">.</span>
         </h1>
-        <p className="page-lead max-w-3xl">Como os produtos da semana cresceram de {g.years[0]} a {latest.year}.</p>
+        <p className="page-lead max-w-3xl">Os produtos da semana de {g.years[0]} a {latest.year} lado a lado: o que cresceu, o que caiu e quem trocou de lugar no top.</p>
         {/* ressalva em linha própria e menor: explica por que 2024 parte do zero */}
         <p className="mt-1 text-sm text-muted-foreground">
           Os dados do Radar começam no episódio #{g.firstEpisodeId}, em janeiro de {g.years[0]}.

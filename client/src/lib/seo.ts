@@ -17,6 +17,7 @@ import {
   resolveParent,
   getCategoryBySlug,
   getLastUpdated,
+  getYears,
 } from "./data-utils.ts";
 import { categorySummary, episodeSummary, personSummary, productSummary } from "./summaries.ts";
 import { getYearInReview, topProductNames } from "./retrospective.ts";
@@ -212,13 +213,13 @@ export function getPageMeta(pathname: string): PageMeta {
     }
 
     case "retrospectiva": {
-      if (id === "crescimento") {
+      if (id === "panorama") {
         return {
-          title: `Crescimento do ${PODCAST_NAME} ano a ano – menções, episódios, produtos e pessoas | ${SITE_NAME}`,
+          title: `Panorama ${getYears().slice(-1)[0]}–${getYears()[0]} do ${PODCAST_NAME} – menções, episódios, produtos e pessoas ano a ano | ${SITE_NAME}`,
           description: truncate(
-            `Como os produtos da semana do Papo na Arena cresceram de ano para ano: menções, episódios, produtos e pessoas, o ritmo por trimestre e o sobe e desce do top 10 de produtos e ouvintes.`,
+            `Panorama de todos os anos dos produtos da semana do Papo na Arena, lado a lado: menções, episódios, produtos e pessoas, o ritmo por trimestre e o sobe e desce do top 10 de produtos e ouvintes.`,
           ),
-          canonicalPath: "/retrospectiva/crescimento",
+          canonicalPath: "/retrospectiva/panorama",
         };
       }
       const review = getYearInReview(id);
@@ -292,7 +293,7 @@ export function getLastModified(pathname: string): string {
       return latest(getProductsForCategory(category).flatMap((p) => mentionDates(getMentionsForProduct(p.id)))) || fallback;
     }
     case "retrospectiva":
-      return id === "crescimento" ? fallback : (getYearInReview(id)?.lastEpisode.date ?? fallback);
+      return id === "panorama" ? fallback : (getYearInReview(id)?.lastEpisode.date ?? fallback);
   }
   return fallback;
 }
@@ -556,7 +557,7 @@ export function getJsonLd(pathname: string): JsonLd[] {
     ];
   }
 
-  if (section === "retrospectiva" && id === "crescimento") {
+  if (section === "retrospectiva" && id === "panorama") {
     return [
       {
         "@type": "WebPage",
@@ -568,7 +569,7 @@ export function getJsonLd(pathname: string): JsonLd[] {
         about: podcastRef(),
         dateModified: toDateTime(getLastModified(path)),
       },
-      breadcrumbs([home, { name: "Crescimento", path }]),
+      breadcrumbs([home, { name: "Panorama", path }]),
     ];
   }
 
