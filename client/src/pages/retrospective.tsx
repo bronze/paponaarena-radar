@@ -4,10 +4,11 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { posthog } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { StatBand } from "@/components/stat-band";
+import { RetrospectiveNav } from "@/components/retrospective-nav";
 import { RankRow, ShareBar, plural } from "@/components/ranking";
 import { categoryLabel } from "@/lib/categories";
 import { formatLongDate } from "@/lib/dates";
-import { getRetrospectiveYears, getYearInReview, retrospectivePath } from "@/lib/retrospective";
+import { getYearInReview } from "@/lib/retrospective";
 
 const TOP_COUNT = 10;
 const SIDE_COUNT = 8;
@@ -21,20 +22,6 @@ function Section({ title, lead, children }: { title: string; lead?: ReactNode; c
       </div>
       {children}
     </section>
-  );
-}
-
-function YearNav({ current }: { current: string }) {
-  return (
-    <nav className="flex flex-wrap gap-2" aria-label="Retrospectivas por ano">
-      {getRetrospectiveYears().map((year) => (
-        <Button key={year} asChild variant={year === current ? "default" : "outline"} size="sm">
-          <Link href={retrospectivePath(year)} aria-current={year === current ? "page" : undefined}>
-            {year}
-          </Link>
-        </Button>
-      ))}
-    </nav>
   );
 }
 
@@ -77,7 +64,7 @@ export default function RetrospectivePage() {
             {formatLongDate(lastEpisode.date)}).
           </p>
         </div>
-        <YearNav current={year} />
+        <RetrospectiveNav current={year} />
       </div>
 
       <StatBand

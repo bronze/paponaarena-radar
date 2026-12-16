@@ -120,7 +120,7 @@ function bodyContent(pathname: string): string {
           `<h2>O que é este site</h2><p>${esc(copy.site)}</p>` +
           milestoneHtml() +
           `<h2>Retrospectivas</h2>` +
-          list(getYears().map((y) => link(`/retrospectiva/${y}`, `Retrospectiva ${y}`))) +
+          list([...getYears().map((y) => link(`/retrospectiva/${y}`, `Retrospectiva ${y}`)), link("/retrospectiva/crescimento", "Crescimento ano a ano")]) +
           `<h2>Quem faz</h2><p>${esc(copy.maintainer)}</p>` +
           list([link(MAINTAINER.siteUrl, "carlosbronze.com"), link(MAINTAINER.linkedinUrl, "LinkedIn")]) +
           `<p>Este site é feito com ${link(BUILT_WITH.claudeCode.url, BUILT_WITH.claudeCode.name)} e hospedado na ${link(BUILT_WITH.vercel.url, BUILT_WITH.vercel.name)}.</p>` +

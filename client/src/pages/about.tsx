@@ -10,6 +10,7 @@ import { SPOTIFY_SHOW_URL, YOUTUBE_CHANNEL_URL } from "@/lib/seo";
 import { plural } from "@/components/ranking";
 import { joinNames } from "@/lib/text";
 import { getRetrospectiveYears, getYearInReview, retrospectivePath } from "@/lib/retrospective";
+import { GROWTH_PATH } from "@/lib/growth";
 import arthurImg from "@assets/arthur_1772132984125.webp";
 import aquisImg from "@assets/aiquis_1772132984122.webp";
 
@@ -196,6 +197,22 @@ export default function AboutPage() {
                 </li>
               );
             })}
+            {/* o crescimento fecha a lista: compara os anos, não é mais um ano */}
+            <li className="border-b">
+              <Link
+                href={GROWTH_PATH}
+                onClick={() => posthog.capture("about_retrospective_clicked", { year: "crescimento" })}
+                className="group flex min-h-16 items-center justify-between gap-4 px-2 py-4 outline-hidden transition-colors hover:bg-highlight focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              >
+                <span>
+                  <span className="block text-xl font-bold leading-tight tracking-[-0.02em]">Crescimento ano a ano</span>
+                  <span className="block text-base text-muted-foreground">
+                    {getRetrospectiveYears().slice(-1)[0]} a {getRetrospectiveYears()[0]} lado a lado, e o sobe e desce do top 10
+                  </span>
+                </span>
+                <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+            </li>
           </ul>
         </div>
       </Band>

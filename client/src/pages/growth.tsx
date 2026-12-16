@@ -1,8 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "wouter";
-import { ArrowRight } from "lucide-react";
 import { getGrowth, type BumpSeries, type YearGrowth } from "@/lib/growth";
-import { retrospectivePath } from "@/lib/retrospective";
+import { RetrospectiveNav } from "@/components/retrospective-nav";
 
 const fmt = (n: number, digits = 0) => n.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
@@ -60,7 +58,7 @@ function PeopleSplit({ rows }: { rows: YearGrowth[] }) {
   return (
     <div className="space-y-4">
       <ul className="space-y-4">
-        {rows.map((r) => (
+        {rows.map((r, i) => (
           <li key={r.year} className="grid grid-cols-[2.75rem_1fr] items-center gap-3">
             <span className="text-sm tabular-nums text-muted-foreground">{r.year}</span>
             <div className="space-y-1.5">
@@ -69,7 +67,10 @@ function PeopleSplit({ rows }: { rows: YearGrowth[] }) {
                 <div className="bg-primary" style={{ width: `${(r.newPeople / r.people) * 100}%` }} />
               </div>
               <p className="text-sm text-muted-foreground">
-                {fmt(r.people)} pessoas: {fmt(r.returningPeople)} voltaram e {fmt(r.newPeople)} mandaram pela primeira vez
+                {/* no primeiro ano não há de onde voltar: só o total */}
+                {i === 0
+                  ? `${fmt(r.people)} pessoas mandaram produto`
+                  : `${fmt(r.people)} pessoas: ${fmt(r.returningPeople)} voltaram e ${fmt(r.newPeople)} mandaram pela primeira vez`}
               </p>
             </div>
           </li>
@@ -293,16 +294,14 @@ export default function GrowthPage() {
         <h1 className="page-title" data-testid="text-page-title">
           Crescimento<span className="text-primary" aria-hidden="true">.</span>
         </h1>
-        <p className="page-lead max-w-3xl">
-          Como os produtos da semana cresceram de {g.years[0]} a {latest.year}. Os dados do Radar começam no episódio #{g.firstEpisodeId}, em janeiro de {g.years[0]}.
+        <p className="page-lead max-w-3xl">Como os produtos da semana cresceram de {g.years[0]} a {latest.year}.</p>
+        {/* ressalva em linha própria e menor: explica por que 2024 parte do zero */}
+        <p className="mt-1 text-sm text-muted-foreground">
+          Os dados do Radar começam no episódio #{g.firstEpisodeId}, em janeiro de {g.years[0]}.
         </p>
-        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-          {[...g.years].reverse().map((y) => (
-            <Link key={y} href={retrospectivePath(y)} className="link-cta">
-              Retrospectiva {y} <ArrowRight aria-hidden="true" />
-            </Link>
-          ))}
-        </p>
+        <div className="mt-5">
+          <RetrospectiveNav />
+        </div>
       </div>
 
       <Section title="Ano a ano" lead="Totais de cada ano e a variação em relação ao ano anterior.">
