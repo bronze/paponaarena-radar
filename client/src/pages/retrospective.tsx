@@ -7,7 +7,6 @@ import { StatBand } from "@/components/stat-band";
 import { RankRow, ShareBar, plural } from "@/components/ranking";
 import { categoryLabel } from "@/lib/categories";
 import { formatLongDate } from "@/lib/dates";
-import { joinNames } from "@/lib/text";
 import { getRetrospectiveYears, getYearInReview, retrospectivePath } from "@/lib/retrospective";
 
 const TOP_COUNT = 10;
@@ -120,7 +119,20 @@ export default function RetrospectivePage() {
           <>
             Em quantos episódios de {year} cada ouvinte mandou produto da semana.
             {hosts.length > 0 && (
-              <> Os hosts ficam de fora: {joinNames(hosts.map((h) => `${h.name} mandou em ${h.episodeCount}`))}.</>
+              <>
+                {" "}Os hosts ficam de fora:{" "}
+                {hosts.map((h, i) => (
+                  <span key={h.id}>
+                    {i > 0 && (i === hosts.length - 1 ? " e " : ", ")}
+                    {/* nome como link: no site, negrito em texto corrido é sinal de link */}
+                    <Link href={`/pessoas/${h.id}`} className="link-inline text-foreground" onClick={() => track(`host:${h.id}`)}>
+                      {h.name}
+                    </Link>{" "}
+                    mandou em {h.episodeCount}
+                  </span>
+                ))}
+                .
+              </>
             )}
           </>
         }
