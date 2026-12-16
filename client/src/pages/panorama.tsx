@@ -85,15 +85,15 @@ function PeopleSplit({ rows }: { rows: YearStats[] }) {
 }
 
 /** Menções por episódio em cada trimestre: mostra o ritmo, sem depender de quantos episódios teve. */
-function QuarterBars({ quarters, title, value, unit }: { quarters: QuarterPace[]; title: string; value: (q: QuarterPace) => number; unit: string }) {
+function QuarterBars({ quarters, title, value, unit }: { quarters: QuarterPace[]; title?: string; value: (q: QuarterPace) => number; unit: string }) {
   const max = Math.max(...quarters.map(value));
   return (
     <div className="space-y-3">
-      <h3 className="text-lg font-bold tracking-[-0.01em]">{title}</h3>
+      {title && <h3 className="text-lg font-bold tracking-[-0.01em]">{title}</h3>}
       <div className="grid grid-flow-col auto-cols-fr items-end gap-1 sm:gap-2" style={{ height: 220 }}>
         {quarters.map((q) => (
         <div key={q.label} className="flex h-full flex-col justify-end gap-1.5 text-center" title={`${q.label}: ${fmt(value(q), 1)} ${unit} por episódio em ${q.episodes} episódios`}>
-          <span className="text-xs tabular-nums text-muted-foreground">{fmt(value(q), 0)}</span>
+          <span className="text-xs tabular-nums text-muted-foreground">{fmt(value(q), 1)}</span>
           <div
             className="rounded-t-md bg-primary"
             style={{ height: `${(value(q) / max) * 160}px` }}
@@ -307,7 +307,7 @@ export default function PanoramaPage() {
         </div>
       </div>
 
-      <Section title="Ano a ano" lead="Totais de cada ano e a variação em relação ao ano anterior.">
+      <Section title="Ano a ano" lead="Totais de cada ano e a variação em relação ao ano anterior. Uma participação é um ouvinte mandando produto num episódio, seja um produto ou vários; os hosts ficam de fora.">
         <div className="grid gap-px border-y bg-border sm:grid-cols-2 lg:grid-cols-4">
           <MetricPanel label="Menções" rows={rows} value={(r) => r.mentions} />
           <MetricPanel label="Episódios" rows={rows} value={(r) => r.episodes} />
@@ -315,8 +315,8 @@ export default function PanoramaPage() {
           <MetricPanel label="Pessoas" rows={rows} value={(r) => r.people} />
         </div>
         <div className="grid gap-px border-y bg-border sm:grid-cols-2">
-          <MetricPanel label="Menções por episódio" rows={rows} value={(r) => r.mentionsPerEpisode} digits={1} />
-          <MetricPanel label="Pessoas por episódio" rows={rows} value={(r) => r.peoplePerEpisode} digits={1} />
+          <MetricPanel label="Participações de ouvintes" rows={rows} value={(r) => r.participations} />
+          <MetricPanel label="Participações por episódio" rows={rows} value={(r) => r.participationsPerEpisode} digits={1} />
         </div>
       </Section>
 
@@ -327,11 +327,11 @@ export default function PanoramaPage() {
         <PeopleSplit rows={rows} />
       </Section>
 
-      <Section title="Ritmo por trimestre" lead="Média por episódio em cada trimestre: quantas menções e quantas pessoas diferentes mandaram produto. Mostra quando a curva virou e como está o ritmo agora.">
-        <div className="grid gap-10 lg:grid-cols-2">
-          <QuarterBars quarters={g.quarters} title="Menções por episódio" value={(q) => q.mentionsPerEpisode} unit="menções" />
-          <QuarterBars quarters={g.quarters} title="Pessoas por episódio" value={(q) => q.peoplePerEpisode} unit="pessoas" />
-        </div>
+      <Section
+        title="Ritmo por trimestre"
+        lead="Participações de ouvintes por episódio, em média, em cada trimestre. Mostra quando a curva virou e como está o ritmo agora."
+      >
+        <QuarterBars quarters={g.quarters} value={(q) => q.participationsPerEpisode} unit="participações" />
       </Section>
 
       <Section

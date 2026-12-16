@@ -15,11 +15,12 @@ export type YearStats = {
   /** Pessoas que já tinham mandado em algum ano anterior. */
   returningPeople: number;
   newProducts: number;
-  mentionsPerEpisode: number;
-  peoplePerEpisode: number;
+  /** Participações de ouvintes: cada ouvinte conta uma vez por episódio, mande 1 ou 3 produtos. Sem os hosts. */
+  participations: number;
+  participationsPerEpisode: number;
 };
 
-export type QuarterPace = { label: string; year: string; episodes: number; mentionsPerEpisode: number; peoplePerEpisode: number };
+export type QuarterPace = { label: string; year: string; episodes: number; participationsPerEpisode: number };
 
 /** Uma linha do gráfico de posições: posição e valor em cada ano (undefined = fora do top). */
 export type BumpSeries = {
@@ -30,7 +31,19 @@ export type BumpSeries = {
   values: Record<string, number | undefined>;
 };
 
+/** Ouvintes que mandaram produto em cada episódio, sem os hosts daquele episódio. */
+function listenersByEpisode(): Map<number, Set<string>> {
+  const hosts = new Map(episodes.map((e) => [e.id, new Set(e.hosts)]));
+  const byEpisode = new Map<number, Set<string>>();
+  for (const m of mentions) {
+    if (hosts.get(m.episodeId)?.has(m.personId)) continue;
+    byEpisode.set(m.episodeId, (byEpisode.get(m.episodeId) ?? new Set()).add(m.personId));
+  }
+  return byEpisode;
+}
+
 function yearlyStats(years: string[]): YearStats[] {
+  const listeners = listenersByEpisode();
   const seenPeople = new Set<string>();
   const seenProducts = new Set<string>();
   return years.map((year) => {
@@ -43,10 +56,7 @@ function yearlyStats(years: string[]): YearStats[] {
     people.forEach((p) => seenPeople.add(p));
     products.forEach((p) => seenProducts.add(p));
 
-    // pessoas por episódio: média de quem mandou produto em cada episódio
-    const perEpisode = new Map<number, Set<string>>();
-    for (const m of list) perEpisode.set(m.episodeId, (perEpisode.get(m.episodeId) ?? new Set()).add(m.personId));
-    const peopleSum = Array.from(perEpisode.values()).reduce((acc, s) => acc + s.size, 0);
+    const participations = yearEpisodes.reduce((acc, e) => acc + (listeners.get(e.id)?.size ?? 0), 0);
 
     return {
       year,
@@ -57,29 +67,22 @@ function yearlyStats(years: string[]): YearStats[] {
       newPeople,
       returningPeople: people.size - newPeople,
       newProducts,
-      mentionsPerEpisode: list.length / yearEpisodes.length,
-      peoplePerEpisode: peopleSum / yearEpisodes.length,
+      participations,
+      participationsPerEpisode: participations / yearEpisodes.length,
     };
   });
 }
 
 function quarterlyPace(): QuarterPace[] {
-  const byQuarter = new Map<string, { year: string; q: number; episodes: number; mentions: number; people: number }>();
-  const count = new Map<number, number>();
-  const peopleIn = new Map<number, Set<string>>();
-  for (const m of mentions) {
-    count.set(m.episodeId, (count.get(m.episodeId) ?? 0) + 1);
-    peopleIn.set(m.episodeId, (peopleIn.get(m.episodeId) ?? new Set()).add(m.personId));
-  }
+  const listeners = listenersByEpisode();
+  const byQuarter = new Map<string, { year: string; q: number; episodes: number; participations: number }>();
   for (const e of episodes) {
     const year = e.date.slice(0, 4);
     const q = Math.floor((Number(e.date.slice(5, 7)) - 1) / 3) + 1;
     const key = `${year}-${q}`;
-    const entry = byQuarter.get(key) ?? { year, q, episodes: 0, mentions: 0, people: 0 };
+    const entry = byQuarter.get(key) ?? { year, q, episodes: 0, participations: 0 };
     entry.episodes++;
-    entry.mentions += count.get(e.id) ?? 0;
-    // pessoas diferentes que mandaram produto no episódio
-    entry.people += peopleIn.get(e.id)?.size ?? 0;
+    entry.participations += listeners.get(e.id)?.size ?? 0;
     byQuarter.set(key, entry);
   }
   return Array.from(byQuarter.entries())
@@ -88,8 +91,7 @@ function quarterlyPace(): QuarterPace[] {
       label: `${v.q}º tri ${v.year.slice(2)}`,
       year: v.year,
       episodes: v.episodes,
-      mentionsPerEpisode: v.mentions / v.episodes,
-      peoplePerEpisode: v.people / v.episodes,
+      participationsPerEpisode: v.participations / v.episodes,
     }));
 }
 
