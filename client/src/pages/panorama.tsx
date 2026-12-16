@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { getPanorama, type BumpSeries, type YearStats } from "@/lib/panorama";
+import { getPanorama, type BumpSeries, type QuarterPace, type YearStats } from "@/lib/panorama";
 import { RetrospectiveNav } from "@/components/retrospective-nav";
 
 const fmt = (n: number, digits = 0) => n.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -85,21 +85,24 @@ function PeopleSplit({ rows }: { rows: YearStats[] }) {
 }
 
 /** Menções por episódio em cada trimestre: mostra o ritmo, sem depender de quantos episódios teve. */
-function QuarterBars({ quarters }: { quarters: ReturnType<typeof getPanorama>["quarters"] }) {
-  const max = Math.max(...quarters.map((q) => q.mentionsPerEpisode));
+function QuarterBars({ quarters, title, value, unit }: { quarters: QuarterPace[]; title: string; value: (q: QuarterPace) => number; unit: string }) {
+  const max = Math.max(...quarters.map(value));
   return (
-    <div className="grid grid-flow-col auto-cols-fr items-end gap-1.5 sm:gap-3" style={{ height: 220 }}>
-      {quarters.map((q) => (
-        <div key={q.label} className="flex h-full flex-col justify-end gap-1.5 text-center" title={`${q.label}: ${fmt(q.mentionsPerEpisode, 1)} menções por episódio em ${q.episodes} episódios`}>
-          <span className="text-xs tabular-nums text-muted-foreground">{fmt(q.mentionsPerEpisode, 0)}</span>
+    <div className="space-y-3">
+      <h3 className="text-lg font-bold tracking-[-0.01em]">{title}</h3>
+      <div className="grid grid-flow-col auto-cols-fr items-end gap-1 sm:gap-2" style={{ height: 220 }}>
+        {quarters.map((q) => (
+        <div key={q.label} className="flex h-full flex-col justify-end gap-1.5 text-center" title={`${q.label}: ${fmt(value(q), 1)} ${unit} por episódio em ${q.episodes} episódios`}>
+          <span className="text-xs tabular-nums text-muted-foreground">{fmt(value(q), 0)}</span>
           <div
             className="rounded-t-md bg-primary"
-            style={{ height: `${(q.mentionsPerEpisode / max) * 160}px` }}
+            style={{ height: `${(value(q) / max) * 160}px` }}
             aria-hidden="true"
           />
           <span className="text-[11px] leading-tight text-muted-foreground">{q.label}</span>
         </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
@@ -324,8 +327,11 @@ export default function PanoramaPage() {
         <PeopleSplit rows={rows} />
       </Section>
 
-      <Section title="Ritmo por trimestre" lead="Menções por episódio em cada trimestre. Mostra quando a curva virou e como está o ritmo agora.">
-        <QuarterBars quarters={g.quarters} />
+      <Section title="Ritmo por trimestre" lead="Média por episódio em cada trimestre: quantas menções e quantas pessoas diferentes mandaram produto. Mostra quando a curva virou e como está o ritmo agora.">
+        <div className="grid gap-10 lg:grid-cols-2">
+          <QuarterBars quarters={g.quarters} title="Menções por episódio" value={(q) => q.mentionsPerEpisode} unit="menções" />
+          <QuarterBars quarters={g.quarters} title="Pessoas por episódio" value={(q) => q.peoplePerEpisode} unit="pessoas" />
+        </div>
       </Section>
 
       <Section

@@ -19,7 +19,7 @@ export type YearStats = {
   peoplePerEpisode: number;
 };
 
-export type QuarterPace = { label: string; year: string; episodes: number; mentionsPerEpisode: number };
+export type QuarterPace = { label: string; year: string; episodes: number; mentionsPerEpisode: number; peoplePerEpisode: number };
 
 /** Uma linha do gráfico de posições: posição e valor em cada ano (undefined = fora do top). */
 export type BumpSeries = {
@@ -64,21 +64,33 @@ function yearlyStats(years: string[]): YearStats[] {
 }
 
 function quarterlyPace(): QuarterPace[] {
-  const byQuarter = new Map<string, { year: string; q: number; episodes: number; mentions: number }>();
+  const byQuarter = new Map<string, { year: string; q: number; episodes: number; mentions: number; people: number }>();
   const count = new Map<number, number>();
-  for (const m of mentions) count.set(m.episodeId, (count.get(m.episodeId) ?? 0) + 1);
+  const peopleIn = new Map<number, Set<string>>();
+  for (const m of mentions) {
+    count.set(m.episodeId, (count.get(m.episodeId) ?? 0) + 1);
+    peopleIn.set(m.episodeId, (peopleIn.get(m.episodeId) ?? new Set()).add(m.personId));
+  }
   for (const e of episodes) {
     const year = e.date.slice(0, 4);
     const q = Math.floor((Number(e.date.slice(5, 7)) - 1) / 3) + 1;
     const key = `${year}-${q}`;
-    const entry = byQuarter.get(key) ?? { year, q, episodes: 0, mentions: 0 };
+    const entry = byQuarter.get(key) ?? { year, q, episodes: 0, mentions: 0, people: 0 };
     entry.episodes++;
     entry.mentions += count.get(e.id) ?? 0;
+    // pessoas diferentes que mandaram produto no episódio
+    entry.people += peopleIn.get(e.id)?.size ?? 0;
     byQuarter.set(key, entry);
   }
   return Array.from(byQuarter.entries())
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([, v]) => ({ label: `${v.q}º tri ${v.year.slice(2)}`, year: v.year, episodes: v.episodes, mentionsPerEpisode: v.mentions / v.episodes }));
+    .map(([, v]) => ({
+      label: `${v.q}º tri ${v.year.slice(2)}`,
+      year: v.year,
+      episodes: v.episodes,
+      mentionsPerEpisode: v.mentions / v.episodes,
+      peoplePerEpisode: v.people / v.episodes,
+    }));
 }
 
 /**
