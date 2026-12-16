@@ -70,8 +70,6 @@ export default function Dashboard() {
         </p>
       </div>
 
-      {bannerYear && <RetrospectiveBanner year={bannerYear} />}
-
       <StatBand
         className="grid-cols-2 lg:grid-cols-4"
         items={statCards.map((stat) => ({
@@ -79,6 +77,8 @@ export default function Dashboard() {
           onClick: () => posthog.capture("dashboard_stat_card_clicked", { label: stat.label, destination: stat.href }),
         }))}
       />
+
+      {bannerYear && <RetrospectiveBanner year={bannerYear} />}
 
       <LatestEpisode
         variant="escuro"

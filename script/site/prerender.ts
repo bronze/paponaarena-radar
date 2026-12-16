@@ -14,6 +14,7 @@ import {
   getUniqueCategories,
   getLastEpisode,
   getLastUpdated,
+  getYears,
   people,
   resolveParent,
 } from "../../client/src/lib/data-utils.ts";
@@ -117,6 +118,8 @@ function bodyContent(pathname: string): string {
           list([link(SPOTIFY_SHOW_URL, "Ouvir no Spotify"), link(YOUTUBE_CHANNEL_URL, "Assistir no YouTube")]) +
           `<h2>O que é este site</h2><p>${esc(copy.site)}</p>` +
           milestoneHtml() +
+          `<h2>Retrospectivas</h2>` +
+          list(getYears().map((y) => link(`/retrospectiva/${y}`, `Retrospectiva ${y}`))) +
           `<h2>Quem faz</h2><p>${esc(copy.maintainer)}</p>` +
           list([link(MAINTAINER.siteUrl, "carlosbronze.com"), link(MAINTAINER.linkedinUrl, "LinkedIn")]) +
           `<p>Este site é feito com ${link(BUILT_WITH.claudeCode.url, BUILT_WITH.claudeCode.name)} e hospedado na ${link(BUILT_WITH.vercel.url, BUILT_WITH.vercel.name)}.</p>` +

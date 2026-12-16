@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils";
 import { getAboutCopy, getThousandthMention, MAINTAINER, BUILT_WITH } from "@/lib/about";
 import { formatLongDate } from "@/lib/dates";
 import { SPOTIFY_SHOW_URL, YOUTUBE_CHANNEL_URL } from "@/lib/seo";
+import { plural } from "@/components/ranking";
+import { joinNames } from "@/lib/text";
+import { getRetrospectiveYears, getYearInReview, retrospectivePath } from "@/lib/retrospective";
 import arthurImg from "@assets/arthur_1772132984125.webp";
 import aquisImg from "@assets/aiquis_1772132984122.webp";
 
@@ -162,6 +165,40 @@ export default function AboutPage() {
           </div>
         </Band>
       )}
+
+      {/* Retrospectivas: o resumo de cada ano, em lista como os atalhos do site */}
+      <Band className="border-t">
+        <div className="grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
+          <div className="space-y-5">
+            <SectionTitle>Retrospectivas<span className="text-primary" aria-hidden="true">.</span></SectionTitle>
+            <p>O resumo de cada ano: os produtos mais citados, quem mais mandou produto da semana, as empresas de IA e as estreias.</p>
+          </div>
+          <ul className="self-start border-t">
+            {getRetrospectiveYears().map((year) => {
+              const review = getYearInReview(year)!;
+              const leaders = review.products.filter((p) => p.rank === 1).map((p) => p.name);
+              return (
+                <li key={year} className="border-b">
+                  <Link
+                    href={retrospectivePath(year)}
+                    onClick={() => posthog.capture("about_retrospective_clicked", { year })}
+                    className="group flex min-h-16 items-center justify-between gap-4 px-2 py-4 outline-hidden transition-colors hover:bg-highlight focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  >
+                    <span>
+                      <span className="block text-xl font-bold leading-tight tracking-[-0.02em]">Retrospectiva {year}</span>
+                      <span className="block text-base text-muted-foreground">
+                        {plural(review.totals.mentions, "menção", "menções")} em {plural(review.totals.episodes, "episódio", "episódios")}
+                        {leaders.length > 0 && <> · {joinNames(leaders)} no topo</>}
+                      </span>
+                    </span>
+                    <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </Band>
 
       {/* Quem faz: faixa escura no fim da página */}
       <Band className="bg-sidebar text-sidebar-foreground [--link-underline:var(--neutral-600)]">

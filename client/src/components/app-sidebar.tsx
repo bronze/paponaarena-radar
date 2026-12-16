@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { BarChart3, Mic, Package, FolderOpen, Users, Info, CalendarRange } from "lucide-react";
+import { BarChart3, Mic, Package, FolderOpen, Users, Info } from "lucide-react";
 import { posthog } from "@/lib/analytics";
 import {
   Sidebar,
@@ -15,18 +15,15 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { BUILT_WITH } from "@/lib/about";
-import { getLastUpdated, getYears } from "@/lib/data-utils";
-import { retrospectivePath } from "@/lib/retrospective";
+import { getLastUpdated } from "@/lib/data-utils";
 import { formatShortDate } from "@/lib/dates";
 
-/** `section` marca o item como ativo em qualquer rota que comece por ele (ex.: todas as retrospectivas). */
-const navItems = () => [
+const navItems = [
   { title: "Dashboard", path: "/", icon: BarChart3 },
   { title: "Episódios", path: "/episodios", icon: Mic },
   { title: "Produtos", path: "/produtos", icon: Package },
   { title: "Categorias", path: "/categorias", icon: FolderOpen },
   { title: "Pessoas", path: "/pessoas", icon: Users },
-  { title: "Retrospectivas", path: retrospectivePath(getYears()[0]), section: "/retrospectiva", icon: CalendarRange },
   { title: "Sobre", path: "/sobre", icon: Info },
 ];
 
@@ -67,8 +64,8 @@ export function AppSidebar() {
           <SidebarGroupLabel>Navegação</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navItems().map((item) => {
-                const isActive = item.path === "/" ? location === "/" : location.startsWith(item.section ?? item.path);
+              {navItems.map((item) => {
+                const isActive = item.path === "/" ? location === "/" : location.startsWith(item.path);
                 return (
                   <SidebarMenuItem key={item.path}>
                     <SidebarMenuButton asChild isActive={isActive} className="h-12 px-3">
