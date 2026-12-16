@@ -3,9 +3,9 @@ import {
   getAICompanyMentionStats,
   getEffectiveMentionCounts,
   getLeaderboardProducts,
-  getMentionsForProduct,
+  getProduct,
   getMentionsInYear,
-  getEpisodeYear,
+  resolveParent,
   getPerson,
   getYears,
 } from "./data-utils.ts";
@@ -44,7 +44,7 @@ export function getRetrospectiveYears(): string[] {
  * - produtos: menções do ano, contadas por família (variantes no pai, combos para cada produto);
  * - pessoas: em quantos episódios do ano a pessoa mandou produto, sem os hosts (como o podcast conta).
  */
-export function getYearInReview(year: string) {
+function computeYearInReview(year: string) {
   const years = getYears();
   if (!years.includes(year)) return undefined;
   const previousYear = years.find((y) => y < year);
@@ -53,12 +53,19 @@ export function getYearInReview(year: string) {
   const yearMentions = getMentionsInYear(year);
   const hostIds = new Set(yearEpisodes.flatMap((e) => e.hosts));
 
-  // Produtos do ano, com em quantos episódios do ano apareceram
+  // Produtos do ano, com em quantos episódios do ano apareceram. Uma passada só pelas menções
+  // do ano, creditando a família como em getEffectiveMentionCounts (variante → pai, combo → cada produto).
+  const episodesByProduct = new Map<string, Set<number>>();
+  for (const m of yearMentions) {
+    const product = getProduct(m.productId);
+    if (!product) continue;
+    const credited = product.alsoCredits?.length ? product.alsoCredits : [m.productId];
+    for (const id of credited.map(resolveParent)) {
+      episodesByProduct.set(id, (episodesByProduct.get(id) ?? new Set()).add(m.episodeId));
+    }
+  }
   const products = withTiedRanks(
-    getLeaderboardProducts(year).map((p) => ({
-      ...p,
-      episodeCount: new Set(getMentionsForProduct(p.id).filter((m) => getEpisodeYear(m.episodeId) === year).map((m) => m.episodeId)).size,
-    })),
+    getLeaderboardProducts(year).map((p) => ({ ...p, episodeCount: episodesByProduct.get(p.id)?.size ?? 0 })),
     (p) => p.mentionCount,
   );
 
@@ -115,7 +122,21 @@ export function getYearInReview(year: string) {
   };
 }
 
-export type YearInReview = NonNullable<ReturnType<typeof getYearInReview>>;
+export type YearInReview = NonNullable<ReturnType<typeof computeYearInReview>>;
+
+/**
+ * A conta do ano passa por todas as menções várias vezes; como os dados não mudam depois
+ * de carregados, guarda o resultado. Sem isso, cada troca de ano refazia a conta umas
+ * quatro vezes (página, título, data e JSON-LD) e o clique travava ~200 ms.
+ */
+const reviewCache = new Map<string, YearInReview>();
+export function getYearInReview(year: string): YearInReview | undefined {
+  const cached = reviewCache.get(year);
+  if (cached) return cached;
+  const review = computeYearInReview(year);
+  if (review) reviewCache.set(year, review);
+  return review;
+}
 
 /** Ano em destaque no banner da home: dezembro mostra o ano corrente, janeiro o anterior. */
 export function getBannerYear(today = new Date()): string | undefined {

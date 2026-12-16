@@ -123,7 +123,7 @@ function bump<T extends { id: string; name: string }>(
   return Array.from(series.values());
 }
 
-export function getPanorama() {
+function computePanorama() {
   const years = [...getYears()].reverse(); // do mais antigo para o mais recente
   const reviews = new Map(years.map((y) => [y, getYearInReview(y)!]));
   return {
@@ -135,4 +135,11 @@ export function getPanorama() {
     listeners: bump(years, (y) => reviews.get(y)!.listeners, (p) => p.episodeCount, (id) => `/pessoas/${id}`),
     firstEpisodeId: Math.min(...episodes.map((e) => e.id)),
   };
+}
+
+/** Mesmo motivo do cache da retrospectiva: dados fixos depois de carregados, conta feita uma vez. */
+let panoramaCache: ReturnType<typeof computePanorama> | undefined;
+export function getPanorama() {
+  panoramaCache ??= computePanorama();
+  return panoramaCache;
 }
