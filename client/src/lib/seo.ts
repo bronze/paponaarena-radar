@@ -212,6 +212,15 @@ export function getPageMeta(pathname: string): PageMeta {
     }
 
     case "retrospectiva": {
+      if (id === "crescimento") {
+        return {
+          title: `Crescimento do ${PODCAST_NAME} ano a ano – menções, episódios, produtos e pessoas | ${SITE_NAME}`,
+          description: truncate(
+            `Como os produtos da semana do Papo na Arena cresceram de ano para ano: menções, episódios, produtos e pessoas, o ritmo por trimestre e o sobe e desce do top 10 de produtos e ouvintes.`,
+          ),
+          canonicalPath: "/retrospectiva/crescimento",
+        };
+      }
       const review = getYearInReview(id);
       if (!review) return notFound(path);
 
@@ -283,7 +292,7 @@ export function getLastModified(pathname: string): string {
       return latest(getProductsForCategory(category).flatMap((p) => mentionDates(getMentionsForProduct(p.id)))) || fallback;
     }
     case "retrospectiva":
-      return getYearInReview(id)?.lastEpisode.date ?? fallback;
+      return id === "crescimento" ? fallback : (getYearInReview(id)?.lastEpisode.date ?? fallback);
   }
   return fallback;
 }
@@ -544,6 +553,22 @@ export function getJsonLd(pathname: string): JsonLd[] {
         mainEntity: { ...personRef(person.id), description: personSummary(person.id) },
       },
       crumbs(person.name),
+    ];
+  }
+
+  if (section === "retrospectiva" && id === "crescimento") {
+    return [
+      {
+        "@type": "WebPage",
+        name: meta.title,
+        url: absolute(path),
+        inLanguage: "pt-BR",
+        description: meta.description,
+        isPartOf: websiteRef(),
+        about: podcastRef(),
+        dateModified: toDateTime(getLastModified(path)),
+      },
+      breadcrumbs([home, { name: "Crescimento", path }]),
     ];
   }
 

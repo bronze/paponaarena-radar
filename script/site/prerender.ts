@@ -22,6 +22,7 @@ import { formatLongDate } from "../../client/src/lib/dates.ts";
 import { getAboutCopy, getThousandthMention, MAINTAINER, BUILT_WITH } from "../../client/src/lib/about.ts";
 import { categorySummary, episodeSummary, homeSummary, personSummary, productSummary } from "../../client/src/lib/summaries.ts";
 import { getYearInReview } from "../../client/src/lib/retrospective.ts";
+import { getGrowth } from "../../client/src/lib/growth.ts";
 import { getJsonLd, getPageMeta, SITE_NAME, SITE_URL, SPOTIFY_SHOW_URL, YOUTUBE_CHANNEL_URL } from "../../client/src/lib/seo.ts";
 
 function esc(value: string): string {
@@ -189,6 +190,17 @@ function bodyContent(pathname: string): string {
       list(unique(mentions.map((m) => resolveParent(m.productId))).map(productLink)) +
       `<h2>Episódios</h2>` +
       list(unique(mentions.map((m) => m.episodeId)).sort((a, b) => b - a).map(episodeLink))
+    );
+  }
+
+  if (section === "retrospectiva" && id === "crescimento") {
+    const g = getGrowth();
+    return (
+      heading("Crescimento") +
+      `<h2>Ano a ano</h2>` +
+      list(g.yearly.map((r) => `${r.year}: ${r.mentions} menções, ${r.episodes} episódios, ${r.products} produtos, ${r.people} pessoas (${r.newPeople} pela primeira vez)`)) +
+      `<h2>Retrospectivas</h2>` +
+      list(g.years.map((y) => link(`/retrospectiva/${y}`, `Retrospectiva ${y}`)))
     );
   }
 
