@@ -41,7 +41,7 @@ Depois rode o skill `add-produtos` (ou cole a lista no prompt) para atualizar o 
 | 122      | Vini Diascanio        | handy.computer                                              |
 | 122      | Janaina Meira         | Zyla                                                        |
 | 122      | Leandro Coelho        | Runna                                                       |
-| 122      | Marina Leitão         | Kaféx                                                       |
+| 122      | Marina Leitão         | Kafex                                                       |
 | 122      | Huxley                | Hermes Agent                                                |
 | 122      | Juliana Carvalho      | App do Beto Carreiro World                                  |
 | 122      | Mariana Siqueira      | Figuritas                                                   |
