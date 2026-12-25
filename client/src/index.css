@@ -584,3 +584,26 @@
 /* Gráfico de posições (panorama.tsx): o foco de linha é feito no React; aqui só a transição e o contorno dos nomes */
 .bump .bump-series { transition: opacity 150ms; }
 .bump-halo { paint-order: stroke; stroke: hsl(var(--background)); stroke-width: 4px; }
+
+/* Farelos da paçoca (easter egg em /produtos/pacoquita) */
+.pacoca-crumb {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pacoca-crumb {
+    animation: pacoca-crumb 0.7s ease-in;
+  }
+}
+@keyframes pacoca-crumb {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--drift), 64px);
+  }
+}

@@ -5,6 +5,7 @@ import { posthog } from "@/lib/analytics";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Pacoca } from "@/components/pacoca";
 import { StatBand } from "@/components/stat-band";
 import { LoadMore, RankRow, ShowAllButton, SortButtons, plural } from "@/components/ranking";
 import { useListFilters, YearButtons } from "@/components/list-filters";
@@ -210,11 +211,16 @@ function ProductDetail({ id }: { id: string }) {
             <ArrowLeft className="mr-1.5 h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" aria-hidden="true" /> Produtos
           </Link>
         </Button>
-        <h1 className="detail-title" data-testid="text-product-name">{product.name}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          <CategoryLink category={product.category} />
-          {children.length > 0 && <> · inclui também {joinNames(children.map((c) => c.name))}</>}
-        </p>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="detail-title" data-testid="text-product-name">{product.name}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              <CategoryLink category={product.category} />
+              {children.length > 0 && <> · inclui também {joinNames(children.map((c) => c.name))}</>}
+            </p>
+          </div>
+          {product.id === "pacoquita" && <Pacoca />}
+        </div>
         {sites.length > 0 && (
           <div className="mt-5 flex flex-wrap gap-3">
             {sites.map((site) => (
