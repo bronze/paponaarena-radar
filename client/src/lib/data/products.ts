@@ -685,7 +685,7 @@ export const products: Product[] = [
   { id: "gemini-spark", name: "Gemini Spark", category: "AI Tools", parentId: "gemini" },
   { id: "baldo", name: "Baldo", category: "Lifestyle" },
   { id: "impressora-3d", name: "Impressora 3D", category: "Hardware" },
-  { id: "pacoquita", name: "Paçoquita", category: "Fitness" },
+  { id: "pacoquita", name: "Paçoquita", category: "Food & Drink" },
   { id: "grokbot", name: "Grokbot", category: "AI Tools", url: "https://grok.com", parentId: "grok" },
   { id: "starbank", name: "StarBank", category: "Finance" },
   { id: "meshy-ai", name: "Meshy.ai", category: "AI Tools", url: "https://www.meshy.ai" },
